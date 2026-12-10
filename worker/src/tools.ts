@@ -1,11 +1,13 @@
 /**
  * Ask Álvaro — agent tools.
  *
- * Declaraciones en formato `functionDeclarations` de Gemini + ejecutores
- * locales sobre `knowledge.ts`. El modelo decide cuándo llamarlas; los datos
- * siempre salen del servidor (nunca del cliente).
+ * Declaraciones en formato Gemini functionDeclarations + ejecutores locales
+ * sobre `knowledge.ts`. El modelo decide cuándo llamarlas; los datos siempre
+ * salen del servidor (nunca del cliente).
+ *
+ * Types kept plain (no SDK) so this module is portable to the future MCP
+ * server (Phase 2 — "un cerebro, dos interfaces").
  */
-import { Type, type FunctionDeclaration, type Part } from "@google/genai";
 import {
   ASSISTANT,
   CONTACT,
@@ -17,7 +19,19 @@ import {
   SKILL_GROUPS,
 } from "./knowledge";
 
-export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
+export interface ToolParameterSchema {
+  type: "OBJECT" | "STRING";
+  properties?: Record<string, { type: "STRING"; description: string }>;
+  description?: string;
+}
+
+export interface ToolDeclaration {
+  name: string;
+  description: string;
+  parameters?: ToolParameterSchema;
+}
+
+export const TOOL_DECLARATIONS: ToolDeclaration[] = [
   {
     name: "get_profile",
     description:
@@ -28,10 +42,10 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     description:
       "Get the companies Álvaro has worked with, with public periods and one-line public notes. Optional `company` filter.",
     parameters: {
-      type: Type.OBJECT,
+      type: "OBJECT",
       properties: {
         company: {
-          type: Type.STRING,
+          type: "STRING",
           description: "Optional company name to filter (e.g. 'Sngular', 'BME').",
         },
       },
@@ -42,10 +56,10 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     description:
       "Get projects: public ones with URL and stack; NDA ones with their public description only. Optional `id` filter (e.g. 'bolitxe').",
     parameters: {
-      type: Type.OBJECT,
+      type: "OBJECT",
       properties: {
         id: {
-          type: Type.STRING,
+          type: "STRING",
           description: "Optional project id to fetch a single project.",
         },
       },
@@ -115,21 +129,4 @@ export function executeTool(
     default:
       return { error: "unknown_tool" };
   }
-}
-
-/** Maps streamed function-call parts to their functionResponse parts. */
-export function buildFunctionResponses(calls: Part[]): Part[] {
-  return calls
-    .filter((p): p is Part & { functionCall: { name?: string; args?: object } } =>
-      Boolean(p.functionCall),
-    )
-    .map((p) => ({
-      functionResponse: {
-        name: p.functionCall.name ?? "unknown",
-        response: executeTool(
-          p.functionCall.name ?? "unknown",
-          (p.functionCall.args ?? {}) as Record<string, unknown>,
-        ),
-      },
-    }));
 }

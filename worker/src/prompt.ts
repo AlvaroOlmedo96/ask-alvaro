@@ -5,8 +5,8 @@
  * proyectos NDA solo se comparten con su descripción pública; se presenta
  * como asistente IA.
  */
-import { PROFILE } from "./knowledge";
 import type { Bilingual } from "./knowledge";
+import { PROFILE } from "./knowledge";
 
 const COMMON_RULES: Bilingual = {
   es: [

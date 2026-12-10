@@ -1,9 +1,10 @@
 node_modules/
 dist/
-lib/
 .env
 .env.*
 !.env.example
+.dev.vars
+.wrangler/
 .firebase/
 firebase-debug.log
 firestore-debug.log

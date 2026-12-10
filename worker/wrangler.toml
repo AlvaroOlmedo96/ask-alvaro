@@ -1,0 +1,7 @@
+name = "ask-alvaro-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Secrets (never commit):
+#   npx wrangler secret put GEMINI_API_KEY
+# Local dev: create .dev.vars with GEMINI_API_KEY=...

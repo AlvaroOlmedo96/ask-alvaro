@@ -14,42 +14,50 @@ says so and points to the contact links.
 
 - **Agent**: Gemini 2.5 Flash with real tool calling (`get_profile`, `get_experience`,
   `get_project`, `get_skills`, `get_services`, `get_contact`, `get_assistant_info`)
-- **Backend**: Firebase Functions v2 (Node 20, us-central1) with SSE streaming,
-  per-IP + daily rate limits, and the API key in Secret Manager (never in the client)
-- **Frontend**: React 18 + Vite + TypeScript, editorial dark UI aligned with
-  alvarolmedo.com, ES/EN, a11y-aware (aria-live log, reduced-motion)
-- **Safety**: NDA projects only expose their public description; guardrails in the
-  system prompt keep the assistant on-topic
+- **Backend**: Cloudflare Worker (free plan, no card) — zero-dependency Gemini REST
+  client, SSE streaming, per-IP + daily rate limits, CORS allowlist, `GEMINI_API_KEY`
+  in Worker secrets (never in the client)
+- **Frontend**: React 18 + Vite + TypeScript on Firebase Hosting — editorial dark UI
+  aligned with alvarolmedo.com, ES/EN, a11y-aware (aria-live log, reduced-motion)
 
 ## Structure
 
 ```
 ask-alvaro/
-├── functions/          ← Firebase Function (agent + tools + knowledge)
+├── worker/               ← Cloudflare Worker (agent + tools + knowledge)
 │   └── src/
-│       ├── index.ts    ← HTTP endpoint, SSE, rate limiting, CORS
-│       ├── knowledge.ts← curated source-of-truth data (ES/EN)
-│       ├── tools.ts    ← tool declarations + local executors
-│       └── prompt.ts   ← system prompts (ES/EN) with guardrails
-└── web/                ← React chat UI (deployed as Firebase site "ask-alvaro")
+│       ├── index.ts      ← fetch handler, SSE, rate limiting, CORS
+│       ├── gemini.ts     ← minimal Gemini REST client (fetch + SSE)
+│       ├── knowledge.ts  ← curated source-of-truth data (ES/EN)
+│       ├── tools.ts      ← tool declarations + local executors
+│       └── prompt.ts     ← system prompts (ES/EN) with guardrails
+└── web/                  ← React chat UI (Firebase Hosting site "ask-alvaro")
 ```
 
 ## Local development
 
 ```bash
 pnpm install
-firebase emulators:start --only functions   # terminal 1
-GEMINI_API_KEY=... pnpm dev:web             # terminal 2 → http://localhost:5173
+# worker/.dev.vars → GEMINI_API_KEY=...
+pnpm dev:worker          # terminal 1 → http://localhost:8787
+VITE_API_URL=http://localhost:8787 pnpm dev:web   # terminal 2 → http://localhost:5173
 ```
-
-The Vite dev server proxies `/api` to the Functions emulator.
 
 ## Deploy
 
 ```bash
-firebase functions:secrets:set GEMINI_API_KEY   # once
-firebase deploy                                  # hosting site "ask-alvaro" + function
+# Worker (once): Cloudflare free account, no card needed
+cd worker
+npx wrangler login
+npx wrangler secret put GEMINI_API_KEY
+npx wrangler deploy            # → https://ask-alvaro-api.<subdomain>.workers.dev
+
+# Web: point the build at the Worker URL, then deploy to Firebase Hosting
+echo "VITE_API_URL=https://ask-alvaro-api.<subdomain>.workers.dev" > web/.env.production
+pnpm deploy:web                # → https://ask-alvaro.web.app
 ```
+
+Add the deployed origins to `ALLOWED_ORIGINS` in `worker/src/index.ts` if needed.
 
 ## Roadmap
 

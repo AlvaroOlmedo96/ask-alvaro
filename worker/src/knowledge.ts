@@ -106,10 +106,10 @@ export const PROJECTS: KnowledgeProject[] = [
     year: "2026",
     nda: false,
     url: "https://ask-alvaro.web.app",
-    techs: ["Gemini", "Firebase Functions", "Tool Calling", "SSE Streaming", "TypeScript"],
+    techs: ["Gemini", "Cloudflare Workers", "Tool Calling", "SSE Streaming", "TypeScript"],
     desc: {
-      es: "Este asistente: un agente de IA sobre el perfil profesional de Álvaro, con tool calling sobre Gemini, backend en Firebase Functions y respuestas en streaming. Proyecto open source.",
-      en: "This assistant: an AI agent over Álvaro's professional profile, with tool calling on Gemini, a Firebase Functions backend and streaming responses. Open-source project.",
+      es: "Este asistente: un agente de IA sobre el perfil profesional de Álvaro, con tool calling sobre Gemini, backend en un Cloudflare Worker y respuestas en streaming. Proyecto open source.",
+      en: "This assistant: an AI agent over Álvaro's professional profile, with tool calling on Gemini, a Cloudflare Worker backend and streaming responses. Open-source project.",
     },
   },
   {
@@ -267,7 +267,7 @@ export const ASSISTANT = {
   name: "Ask Álvaro",
   model: "Gemini 2.5 Flash",
   stack: {
-    es: "Agente con tool calling sobre Gemini, backend en Firebase Functions (Node.js) y streaming SSE hacia una UI React.",
-    en: "Tool-calling agent on Gemini, Firebase Functions (Node.js) backend and SSE streaming into a React UI.",
+    es: "Agente con tool calling sobre Gemini, backend en un Cloudflare Worker y streaming SSE hacia una UI React.",
+    en: "Tool-calling agent on Gemini, Cloudflare Worker backend and SSE streaming into a React UI.",
   },
 } as const;
