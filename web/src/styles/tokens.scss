@@ -1,0 +1,20 @@
+/* ── Design tokens — aligned with alvarolmedo.com (Editorial Signal) ── */
+:root {
+  --bg-void: #0a0a0b;
+  --bg-base: #0e0e10;
+  --bg-surface: #151517;
+  --bg-elevated: #1c1c1f;
+  --color-text: #edeae4;
+  --color-text-muted: #9a968d;
+  --color-text-ghost: #4c4a44;
+  --accent: #ff4d00;
+  --accent-soft: rgba(255, 77, 0, 0.1);
+  --border-subtle: rgba(237, 234, 228, 0.07);
+  --border-medium: rgba(237, 234, 228, 0.14);
+
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-sm: 2px;
+}

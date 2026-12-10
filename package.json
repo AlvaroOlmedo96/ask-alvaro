@@ -1,0 +1,12 @@
+{
+  "name": "ask-alvaro",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI assistant about Álvaro Olmedo — Gemini + Firebase Functions + tool calling",
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "build": "pnpm --filter web build && pnpm --filter functions build",
+    "deploy": "pnpm build && firebase deploy",
+    "serve": "firebase emulators:start"
+  }
+}
