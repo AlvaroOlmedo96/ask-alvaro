@@ -20,6 +20,20 @@ says so and points to the contact links.
 - **Frontend**: React 18 + Vite + TypeScript on Firebase Hosting — editorial dark UI
   aligned with alvarolmedo.com, ES/EN, a11y-aware (aria-live log, reduced-motion)
 
+## Auto-sync with the portfolio
+
+`knowledge.ts` is the curated baseline. On top of it, the worker fetches
+`https://alvarolmedo.com/ai-data.json` — a JSON export the portfolio generates
+during its build (`scripts/export-ai-data.mjs`, public data only) — with a
+10-minute in-memory cache and stale-while-error semantics:
+
+- publish the portfolio → the assistant answers with fresh data, no manual sync
+- portfolio down → last good payload keeps serving
+- nothing cached yet → bundled `knowledge.ts` baseline
+
+The merge keeps the curated editorial notes (NDA flags, one-line summaries) and
+takes live periods, skills, services, bio and availability from the JSON.
+
 ## Structure
 
 ```
@@ -28,7 +42,8 @@ ask-alvaro/
 │   └── src/
 │       ├── index.ts      ← fetch handler, SSE, rate limiting, CORS
 │       ├── gemini.ts     ← minimal Gemini REST client (fetch + SSE)
-│       ├── knowledge.ts  ← curated source-of-truth data (ES/EN)
+│       ├── knowledge.ts  ← curated baseline data (ES/EN)
+│       ├── live-data.ts  ← live portfolio fetch (ai-data.json, cached)
 │       ├── tools.ts      ← tool declarations + local executors
 │       └── prompt.ts     ← system prompts (ES/EN) with guardrails
 └── web/                  ← React chat UI (Firebase Hosting site "ask-alvaro")

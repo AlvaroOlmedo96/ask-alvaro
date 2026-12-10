@@ -8,6 +8,7 @@
  *  - GEMINI_API_KEY vía `wrangler secret put` (nunca en el bundle)
  */
 import { streamGenerate, type GeminiContent, type GeminiPart } from "./gemini";
+import { fetchLiveKnowledge, type LiveKnowledge } from "./live-data";
 import { buildSystemPrompt } from "./prompt";
 import { executeTool, TOOL_DECLARATIONS } from "./tools";
 
@@ -28,6 +29,8 @@ const ALLOWED_ORIGINS = new Set([
 
 interface Env {
   GEMINI_API_KEY: string;
+  /** Optional override of the portfolio ai-data.json URL (testing). */
+  AI_DATA_URL?: string;
 }
 
 /* ── Rate limiting (best-effort, in-memory per isolate) ── */
@@ -84,6 +87,7 @@ async function runAgent(
   lang: "es" | "en",
   send: (event: SseEvent) => void,
   signal: AbortSignal,
+  live: LiveKnowledge | null,
 ): Promise<void> {
   const systemInstruction = buildSystemPrompt(lang);
   const contents: GeminiContent[] = [{ role: "user", parts: [{ text: message }] }];
@@ -132,6 +136,7 @@ async function runAgent(
             response: executeTool(
               p.functionCall?.name ?? "unknown",
               (p.functionCall?.args ?? {}) as Record<string, unknown>,
+              live,
             ),
           },
         })),
@@ -204,6 +209,9 @@ export default {
       });
     }
 
+    // Live portfolio data (ai-data.json); falls back to bundled knowledge.
+    const live = await fetchLiveKnowledge(env.AI_DATA_URL);
+
     // SSE stream to the client
     const encoder = new TextEncoder();
     const stream = new ReadableStream<Uint8Array>({
@@ -212,7 +220,7 @@ export default {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
 
         try {
-          await runAgent(apiKey, message, lang, send, request.signal);
+          await runAgent(apiKey, message, lang, send, request.signal, live);
           send({ type: "done" });
         } catch (err) {
           console.error("agent_error", err);

@@ -8,6 +8,7 @@
  * Types kept plain (no SDK) so this module is portable to the future MCP
  * server (Phase 2 — "un cerebro, dos interfaces").
  */
+import type { LiveKnowledge } from "./live-data";
 import {
   ASSISTANT,
   CONTACT,
@@ -17,6 +18,7 @@ import {
   PROJECTS,
   SERVICES,
   SKILL_GROUPS,
+  type Bilingual,
 } from "./knowledge";
 
 export interface ToolParameterSchema {
@@ -85,40 +87,74 @@ export const TOOL_DECLARATIONS: ToolDeclaration[] = [
   },
 ];
 
-/** Executes a tool call against the curated knowledge base. */
+/** Baseline entries refreshed with live periods; curated notes are kept. */
+function mergeExperience(
+  live: LiveKnowledge | null,
+): Array<{ company: string; period?: string; note?: Bilingual }> {
+  if (!live?.experience?.length) return EXPERIENCE;
+  const merged: Array<{ company: string; period?: string; note?: Bilingual }> =
+    live.experience.map((e) => {
+      const note = EXPERIENCE.find((b) => b.company === e.company)?.note;
+      return { company: e.company, period: e.period, ...(note ? { note } : {}) };
+    });
+  const extras = EXPERIENCE.filter(
+    (b) => !live.experience.some((e) => e.company === b.company),
+  );
+  return [...merged, ...extras];
+}
+
+/** Executes a tool call against the curated knowledge base, overridden
+ *  with live portfolio data (ai-data.json) when available. */
 export function executeTool(
   name: string,
   args: Record<string, unknown>,
+  live: LiveKnowledge | null = null,
 ): Record<string, unknown> {
   switch (name) {
     case "get_profile":
-      return { ...PROFILE };
+      return {
+        ...PROFILE,
+        bio: live?.profile.bio ?? PROFILE.bio,
+        availability: live?.profile.availability ?? PROFILE.availability,
+      };
 
     case "get_experience": {
+      const base = mergeExperience(live);
       const filter =
         typeof args.company === "string" ? args.company.toLowerCase() : undefined;
       const list = filter
-        ? EXPERIENCE.filter((e) => e.company.toLowerCase().includes(filter))
-        : EXPERIENCE;
+        ? base.filter((e) => e.company.toLowerCase().includes(filter))
+        : base;
       return list.length > 0 ? { experience: list } : { error: "unknown_company" };
     }
 
     case "get_project": {
+      const projects = live?.projects ?? PROJECTS;
       const id = typeof args.id === "string" ? args.id.toLowerCase() : undefined;
       if (id) {
-        const project = PROJECTS.find(
+        const project = projects.find(
           (p) => p.id === id || p.name.toLowerCase().includes(id),
         );
         return project ? { project } : { error: "unknown_project" };
       }
-      return { projects: PROJECTS };
+      return { projects };
     }
 
-    case "get_skills":
-      return { groups: SKILL_GROUPS, exploring: EXPLORING };
+    case "get_skills": {
+      if (!live?.skills) return { groups: SKILL_GROUPS, exploring: EXPLORING };
+      const coreGroup =
+        SKILL_GROUPS.find((g) => g.group.en === "Core technologies") ?? SKILL_GROUPS[0];
+      const core =
+        live.skills.core.length > 0 ? live.skills.core : coreGroup.items;
+      return {
+        groups: [{ group: coreGroup.group, items: core }, ...live.skills.groups],
+        exploring:
+          live.skills.exploring.length > 0 ? live.skills.exploring : EXPLORING,
+      };
+    }
 
     case "get_services":
-      return { services: SERVICES };
+      return { services: live?.services ?? SERVICES };
 
     case "get_contact":
       return { ...CONTACT };
