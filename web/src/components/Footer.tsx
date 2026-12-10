@@ -4,6 +4,7 @@ interface FooterProps {
   portfolio: string;
   github: string;
   disclaimer: string;
+  privacyHint: string;
 }
 
 export default function Footer({
@@ -12,10 +13,12 @@ export default function Footer({
   portfolio,
   github,
   disclaimer,
+  privacyHint,
 }: FooterProps) {
   return (
     <footer className="footer">
       <p className="footer__disclaimer">{disclaimer}</p>
+      <p className="footer__disclaimer">{privacyHint}</p>
       <div className="footer__row">
         <p className="footer__built">{built}</p>
         <nav className="footer__links" aria-label="footer">

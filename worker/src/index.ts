@@ -16,6 +16,7 @@ const MODEL = "gemini-3.5-flash-lite";
 const MAX_MESSAGE_LENGTH = 1000;
 const MAX_AGENT_TURNS = 4;
 const RATE_PER_HOUR = 30;
+const RATE_WINDOW_MS = 60 * 60 * 1000;
 const GLOBAL_DAILY_CAP = 1000;
 
 const ALLOWED_ORIGINS = new Set([
@@ -37,9 +38,20 @@ interface Env {
 const hitsByIp = new Map<string, { count: number; windowStart: number }>();
 let dailyCount = 0;
 let dailyWindowStart = Date.now();
+let lastPurgeAt = Date.now();
+
+/** Evict IPs whose window expired so the map can't grow unbounded. */
+function purgeExpiredIps(now: number): void {
+  if (now - lastPurgeAt < RATE_WINDOW_MS) return;
+  lastPurgeAt = now;
+  for (const [ip, entry] of hitsByIp) {
+    if (now - entry.windowStart > RATE_WINDOW_MS) hitsByIp.delete(ip);
+  }
+}
 
 function rateLimitOk(ip: string): boolean {
   const now = Date.now();
+  purgeExpiredIps(now);
 
   if (now - dailyWindowStart > 24 * 60 * 60 * 1000) {
     dailyCount = 0;
@@ -48,7 +60,7 @@ function rateLimitOk(ip: string): boolean {
   if (dailyCount >= GLOBAL_DAILY_CAP) return false;
 
   const entry = hitsByIp.get(ip);
-  if (!entry || now - entry.windowStart > 60 * 60 * 1000) {
+  if (!entry || now - entry.windowStart > RATE_WINDOW_MS) {
     hitsByIp.set(ip, { count: 1, windowStart: now });
     return true;
   }
@@ -156,6 +168,12 @@ export default {
     }
 
     if (request.method === "GET") {
+      if (url.pathname !== "/") {
+        return new Response(JSON.stringify({ error: "not_found" }), {
+          status: 404,
+          headers: { ...cors, "Content-Type": "application/json" },
+        });
+      }
       return new Response(
         JSON.stringify({ ok: true, service: "ask-alvaro-api", model: MODEL }),
         { headers: { ...cors, "Content-Type": "application/json" } },

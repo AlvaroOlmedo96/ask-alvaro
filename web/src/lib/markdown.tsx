@@ -11,6 +11,9 @@ import type { ReactNode } from "react";
 
 const INLINE = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\[[^\]\n]+\]\([^)\s]+\))/g;
 
+/** Only http(s) and mailto URLs may become clickable links. */
+const SAFE_SCHEME_RE = /^(https?:|mailto:)/i;
+
 function renderInline(text: string, keyBase: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   const parts = text.split(INLINE);
@@ -33,11 +36,15 @@ function renderInline(text: string, keyBase: string): ReactNode[] {
     }
     const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
     if (link) {
-      nodes.push(
-        <a key={key} href={link[2]} target="_blank" rel="noopener noreferrer">
-          {link[1]}
-        </a>,
-      );
+      if (SAFE_SCHEME_RE.test(link[2])) {
+        nodes.push(
+          <a key={key} href={link[2]} target="_blank" rel="noopener noreferrer">
+            {link[1]}
+          </a>,
+        );
+      } else {
+        nodes.push(link[1]);
+      }
       return;
     }
     nodes.push(part);

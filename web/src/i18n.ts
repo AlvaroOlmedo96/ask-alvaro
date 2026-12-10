@@ -21,6 +21,7 @@ export const UI: Record<
     langSwitch: string;
     errorGeneric: string;
     disclaimer: string;
+    privacyHint: string;
   }
 > = {
   es: {
@@ -45,6 +46,7 @@ export const UI: Record<
     errorGeneric:
       "El asistente no está disponible en este momento. Inténtalo de nuevo en unos instantes.",
     disclaimer: "Asistente de IA · Las respuestas se generan a partir de su portfolio público",
+    privacyHint: "No compartas datos personales ni sensibles en el chat.",
   },
   en: {
     title: "Ask Álvaro",
@@ -68,5 +70,6 @@ export const UI: Record<
     errorGeneric:
       "The assistant is unavailable right now. Please try again in a moment.",
     disclaimer: "AI assistant · Answers are generated from his public portfolio",
+    privacyHint: "Please don't share personal or sensitive data in the chat.",
   },
 };

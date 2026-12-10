@@ -145,6 +145,7 @@ export default function App() {
         portfolio={t.linkPortfolio}
         github={t.linkGithub}
         disclaimer={t.disclaimer}
+        privacyHint={t.privacyHint}
       />
     </div>
   );
