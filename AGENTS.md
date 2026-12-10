@@ -36,6 +36,7 @@ four action classes above do.
 ```bash
 pnpm install                      # install workspace deps
 pnpm --filter worker typecheck    # worker TS check
+pnpm --filter worker prompt-eval  # prompt regression checks (add -- --live for API cases)
 cd worker && npx wrangler deploy  # deploy the API worker
 cd web && pnpm build              # build the chat UI
 cd web && firebase deploy --only hosting   # hosting site "ask-alvaro"

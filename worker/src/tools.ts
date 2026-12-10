@@ -19,7 +19,7 @@ import {
   SERVICES,
   SKILL_GROUPS,
   type Bilingual,
-} from "./knowledge";
+} from "./knowledge.ts";
 
 export interface ToolParameterSchema {
   type: "OBJECT" | "STRING";

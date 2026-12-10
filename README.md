@@ -58,6 +58,13 @@ pnpm dev:worker          # terminal 1 → http://localhost:8787
 VITE_API_URL=http://localhost:8787 pnpm dev:web   # terminal 2 → http://localhost:5173
 ```
 
+Prompt regression checks (no network needed):
+
+```bash
+pnpm --filter worker prompt-eval            # static guardrail checks (ES/EN)
+pnpm --filter worker prompt-eval -- --live  # + behavioral cases vs the deployed API
+```
+
 ## Deploy
 
 ```bash
