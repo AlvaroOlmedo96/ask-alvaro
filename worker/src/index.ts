@@ -11,7 +11,7 @@ import { streamGenerate, type GeminiContent, type GeminiPart } from "./gemini";
 import { buildSystemPrompt } from "./prompt";
 import { executeTool, TOOL_DECLARATIONS } from "./tools";
 
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.5-flash-lite";
 const MAX_MESSAGE_LENGTH = 1000;
 const MAX_AGENT_TURNS = 4;
 const RATE_PER_HOUR = 30;

@@ -55,8 +55,8 @@ export function streamChat(
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
 
-        // SSE frames are separated by a blank line
-        const frames = buffer.split("\n\n");
+        // SSE frames are separated by a blank line (LF or CRLF)
+        const frames = buffer.split(/\r?\n\r?\n/);
         buffer = frames.pop() ?? "";
 
         for (const frame of frames) {

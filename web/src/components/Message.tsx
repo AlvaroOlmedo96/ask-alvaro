@@ -1,4 +1,5 @@
 import type { ChatMessage } from "../types";
+import { renderMarkdown } from "../lib/markdown";
 
 interface MessageProps {
   message: ChatMessage;
@@ -28,12 +29,10 @@ export default function Message({ message, thinking }: MessageProps) {
           </span>
         </p>
       ) : (
-        <p className="msg__text">
-          {text}
-          {streaming && (
-            <span className="msg__caret" aria-hidden="true" />
-          )}
-        </p>
+        <div className="msg__text">
+          {renderMarkdown(text)}
+          {streaming && <span className="msg__caret" aria-hidden="true" />}
+        </div>
       )}
     </div>
   );

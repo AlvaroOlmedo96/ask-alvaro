@@ -12,7 +12,7 @@ skills and services — grounded **exclusively** in a curated knowledge base der
 his public portfolio. No hallucinated facts: if it's not in `knowledge.ts`, the agent
 says so and points to the contact links.
 
-- **Agent**: Gemini 2.5 Flash with real tool calling (`get_profile`, `get_experience`,
+- **Agent**: Gemini 3.5 Flash-Lite with real tool calling (`get_profile`, `get_experience`,
   `get_project`, `get_skills`, `get_services`, `get_contact`, `get_assistant_info`)
 - **Backend**: Cloudflare Worker (free plan, no card) — zero-dependency Gemini REST
   client, SSE streaming, per-IP + daily rate limits, CORS allowlist, `GEMINI_API_KEY`

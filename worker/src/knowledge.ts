@@ -265,7 +265,7 @@ export const CONTACT = {
 
 export const ASSISTANT = {
   name: "Ask Álvaro",
-  model: "Gemini 2.5 Flash",
+  model: "Gemini 3.5 Flash-Lite",
   stack: {
     es: "Agente con tool calling sobre Gemini, backend en un Cloudflare Worker y streaming SSE hacia una UI React.",
     en: "Tool-calling agent on Gemini, Cloudflare Worker backend and SSE streaming into a React UI.",

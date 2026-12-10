@@ -75,11 +75,12 @@ export async function* streamGenerate(
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
 
-    const frames = buffer.split("\n\n");
+    // Gemini SSE frames end with CRLF blank lines (robust to LF too)
+    const frames = buffer.split(/\r?\n\r?\n/);
     buffer = frames.pop() ?? "";
 
     for (const frame of frames) {
-      for (const line of frame.split("\n")) {
+      for (const line of frame.split(/\r?\n/)) {
         if (!line.startsWith("data: ")) continue;
         try {
           const json = JSON.parse(line.slice(6)) as {
